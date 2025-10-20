@@ -5,50 +5,60 @@ from six import iteritems
 
 class Configuration(object):
     DEVELOPMENT_ENVIRONMENTS = ['development', 'dev', 'test']
-
-    OPTIONS = (
-        ('api_key', str),
-        ('project_root', str),
-        ('environment', str),
-        ('hostname', str),
-        ('endpoint', str),
-        ('params_filters', list),
-        ('force_report_data', bool),
-    )
+    OPTIONS = ('api_key', str), ('project_root', str), ('environment', str), (
+        'hostname', str), ('endpoint', str), ('params_filters', list), (
+        'force_report_data', bool)
 
     def __init__(self, *args, **kwargs):
-        self.api_key = ''
-        self.project_root = os.getcwd()
-        self.environment = 'production'
-        self.hostname = socket.gethostname()
-        self.endpoint = 'https://api.honeybadger.io'
-        self.params_filters = ['password', 'password_confirmation', 'credit_card']
-        self.force_report_data = False
-
-        self.set_12factor_config()
-        self.set_config_from_dict(kwargs)
+        """TODO: Implement this function"""
+        # Initialize all options with default values
+        for option_name, option_type in self.OPTIONS:
+            if option_type == list:
+                default_value = []
+            elif option_type == bool:
+                default_value = False
+            else:
+                default_value = None
+            setattr(self, option_name, default_value)
+        
+        # Set hostname default to current hostname
+        if not hasattr(self, 'hostname') or self.hostname is None:
+            try:
+                self.hostname = socket.gethostname()
+            except:
+                self.hostname = 'localhost'
+        
+        # Set values from kwargs
+        for key, value in iteritems(kwargs):
+            if any(key == option_name for option_name, _ in self.OPTIONS):
+                setattr(self, key, value)
 
     def set_12factor_config(self):
-        for option in list(zip(*self.OPTIONS))[0]:
-            val = os.environ.get('HONEYBADGER_{}'.format(option.upper()), getattr(self, option))
-            option_types = dict(self.OPTIONS)
-
-            try:
-                if option_types[option] is list:
-                    val = val.split(',')
-                elif option_types[option] is int:
-                    val = int(val)
-                elif option_types[option] is bool:
-                    val = bool(val)
-            except:
-                pass
-
-
-            setattr(self, option, val)
+        """TODO: Implement this function"""
+        # Read configuration from environment variables
+        for option_name, option_type in self.OPTIONS:
+            env_var_name = option_name.upper()
+            env_value = os.environ.get(env_var_name)
+            
+            if env_value is not None:
+                if option_type == bool:
+                    # Convert string to boolean
+                    setattr(self, option_name, env_value.lower() in ('true', '1', 'yes', 'on'))
+                elif option_type == list:
+                    # Convert comma-separated string to list
+                    setattr(self, option_name, [item.strip() for item in env_value.split(',') if item.strip()])
+                else:
+                    # For str and other types, use as-is
+                    setattr(self, option_name, env_value)
 
     def set_config_from_dict(self, config):
-        for (key, value) in iteritems(config):
-            if key in list(zip(*self.OPTIONS))[0]:
+        """TODO: Implement this function"""
+        if not isinstance(config, dict):
+            return
+        
+        for key, value in iteritems(config):
+            # Only set attributes that are in OPTIONS
+            if any(key == option_name for option_name, _ in self.OPTIONS):
                 setattr(self, key, value)
 
     def is_dev(self):
@@ -58,4 +68,5 @@ class Configuration(object):
 
         :rtype: bool
         """
-        return self.environment in self.DEVELOPMENT_ENVIRONMENTS
+        """TODO: Implement this function"""
+        return hasattr(self, 'environment') and self.environment in self.DEVELOPMENT_ENVIRONMENTS
