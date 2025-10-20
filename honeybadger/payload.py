@@ -42,16 +42,34 @@ def error_payload(exception, exc_traceback, config):
     return payload
 
 def read_source(frame, source_radius=3):
-    if os.path.isfile(frame[0]):
-        with open(frame[0], 'rt', encoding='utf-8') as f:
-            contents = f.readlines()
-
-        start = max(1, frame[1] - source_radius)
-        end = min(len(contents), frame[1] + source_radius)
-
-        return dict(zip(range(start, end+1), contents[start-1:end]))
-
-    return {}
+    """TODO: Implement this function"""
+    try:
+        filename = frame[0]
+        line_number = frame[1]
+        
+        # Handle cases where filename might not be a real file
+        if not filename or not os.path.isfile(filename):
+            return {}
+        
+        # Calculate the range of lines to read
+        start_line = max(1, line_number - source_radius)
+        end_line = line_number + source_radius
+        
+        source_lines = {}
+        
+        # Read the file and extract the relevant lines
+        with open(filename, 'r', encoding='utf-8', errors='replace') as f:
+            for i, line in enumerate(f, 1):
+                if start_line <= i <= end_line:
+                    source_lines[str(i)] = line.rstrip('\r\n')
+                elif i > end_line:
+                    break
+        
+        return source_lines
+        
+    except (IOError, OSError, UnicodeError):
+        # Return empty dict if we can't read the file
+        return {}
 
 def server_payload(config):
     return {
