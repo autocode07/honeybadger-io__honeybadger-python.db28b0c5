@@ -47,9 +47,7 @@ class Configuration(object):
             setattr(self, option, val)
 
     def set_config_from_dict(self, config):
-        for (key, value) in iteritems(config):
-            if key in list(zip(*self.OPTIONS))[0]:
-                setattr(self, key, value)
+        pass
 
     def is_dev(self):
         """Returns wether you are in a dev environment or not
